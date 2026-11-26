@@ -377,7 +377,6 @@ body:hover #nav{opacity:.85}
 .v2c2-vs span{font:italic 700 28px/1 var(--serif);color:var(--amber)}
 .v2c2-qmark{flex:none;width:54px;height:78px;border-radius:6px;background:var(--ink);color:var(--amber);font:700 64px/1 var(--serif);display:flex;align-items:center;justify-content:center;padding-top:22px}
 /* 讲法按钮只给老师自己用：页面上隐藏，按 N 打开 */
-#guideBtn{display:none !important}
 #pageNo{right:40px !important}
 /* 微调面板（按 D） */
 #tunePanel{position:fixed;right:14px;bottom:14px;z-index:50;width:380px;padding:14px 16px 12px;border-radius:14px;background:rgba(26,31,58,.96);color:#fff;font:500 14px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.35);display:none}
@@ -812,6 +811,9 @@ html.no-flex-gap #guideBtn svg{margin-right:8px}
 
 /* iPad 上的教学按钮始终可见。 */
 #nav:focus-within{opacity:1}
+#nav #guideBtn{position:static;justify-content:center;width:auto;padding:0 10px;color:#fff;box-shadow:none;font:700 14px/1 var(--sans)}
+#nav #guideBtn.on{background:var(--amber);color:var(--ink)}
+#nav #guideBtn svg{display:none}
 #landscapeHint{display:none}
 @media (hover:none),(any-pointer:coarse){
   #nav{opacity:1;touch-action:manipulation}
@@ -1094,12 +1096,11 @@ html body.anno-on .slide.active .anno-svg{touch-action:pinch-zoom}
 
 
 
-<button id="guideBtn" title="讲法提示（快捷键N）"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>讲法</button>
 <div id="pageNo"></div>
 <div id="drawer"><div class="dh"><div class="k">TEACHING NOTES</div><div class="t" id="dTitle"></div></div><div class="db" id="dBody"></div></div>
 
 </div></div>
-<div id="nav"><button id="prev" aria-label="上一页">&#8249;</button><button id="fs" aria-label="全屏">&#9974;</button><button id="next" aria-label="下一页">&#8250;</button></div>
+<div id="nav"><button id="guideBtn" aria-controls="drawer" aria-expanded="false" title="讲法提示（快捷键N）"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>讲法</button><button id="prev" aria-label="上一页">&#8249;</button><button id="fs" aria-label="全屏">&#9974;</button><button id="next" aria-label="下一页">&#8250;</button></div>
 
 <script>
 // iPadOS 14 前期支持 Grid 的 gap，但 Flexbox 要测实际布局。
@@ -1146,7 +1147,7 @@ function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((el,k)
   document.getElementById('pageNo').textContent=pageLabel(cur);
   const dark=slides[cur].classList.contains('s1');document.getElementById('pageNo').style.color=dark?'#8A90B0':'#A0A6B8';
   fillGuide()}
-function toggleGuide(){drawer.classList.toggle('open');gbtn.classList.toggle('on');document.getElementById('pageNo').style.visibility=drawer.classList.contains('open')?'hidden':'visible'}
+function toggleGuide(){drawer.classList.toggle('open');gbtn.setAttribute('aria-expanded',String(gbtn.classList.toggle('on')));document.getElementById('pageNo').style.visibility=drawer.classList.contains('open')?'hidden':'visible'}
 gbtn.onclick=e=>{e.stopPropagation();toggleGuide()};
 addEventListener('resize',fit);
 addEventListener('orientationchange',()=>setTimeout(fit,150));
