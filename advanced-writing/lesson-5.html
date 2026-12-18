@@ -1768,6 +1768,9 @@ html.no-flex-gap #annoBar .tools{gap:0}html.no-flex-gap #annoBar .tools>*+*{marg
 @media (hover:none),(any-pointer:coarse){#nav{opacity:1!important}#nav #guideBtn{min-width:44px}}
 @supports not (aspect-ratio: 1/1){.s1 .wall img{height:189px}.s1 .wall.ph img{height:251px}}
 
+/* Old iPads: keep the deck's inactive slides out of layout and compositing. */
+#deck > .slide:not(.active){display:none!important}
+#deck > .slide.active{opacity:1;transition:none}
 </style>
 </head>
 <body>
@@ -3447,7 +3450,17 @@ html.no-flex-gap #annoBar .tools{gap:0}html.no-flex-gap #annoBar .tools>*+*{marg
 })();
 
 
-const IMG={},PHOTO={};document.querySelectorAll("[data-img]").forEach(e=>e.src=IMG[e.dataset.img]);document.querySelectorAll("[data-photo]").forEach(e=>e.src=PHOTO[e.dataset.photo]);</script>
+const IMG={},PHOTO={};function loadSlideImages(slide) {
+  slide.querySelectorAll('img[data-img],img[data-photo]').forEach(img => {
+    if (!img.getAttribute('src')) {
+      const src = img.dataset.img ? IMG[img.dataset.img] : PHOTO[img.dataset.photo];
+      if (src) img.src = src;
+    }
+  });
+}
+function releaseSlideImages(slide) {
+  slide.querySelectorAll('img[data-img],img[data-photo]').forEach(img => img.removeAttribute('src'));
+}</script>
 <script>
 const slides=[...document.querySelectorAll('.slide')], deck=document.getElementById('deck'), bar=document.getElementById('progress');
 const drawer=document.getElementById('drawer'), gbtn=document.getElementById('guideBtn');
@@ -3461,7 +3474,16 @@ function fit(){
 function fillGuide(){const el=slides[cur], g=el.querySelector('aside.guide');
   document.getElementById('dTitle').textContent=String(cur+1).padStart(2,'0')+'　'+(el.dataset.title||'');
   document.getElementById('dBody').innerHTML=g?g.innerHTML:'<p>本页暂无提示</p>'}
-function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((el,k)=>el.classList.toggle('active',k===cur));
+function go(i){
+  const previous = slides[cur];
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  const current = slides[cur];
+  if (previous !== current) {
+    previous.classList.remove('active');
+    releaseSlideImages(previous);
+  }
+  slides.forEach((el,k)=>el.classList.toggle('active',k===cur));
+  loadSlideImages(current);
   bar.style.width=((cur+1)/slides.length*100)+'%';try { history.replaceState(null,'','#'+(cur+1)); } catch (error) {}
   document.getElementById('pageNo').textContent=String(cur+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
   const dark=slides[cur].classList.contains('s1');document.getElementById('pageNo').style.color=dark?'#8A90B0':'#A0A6B8';
@@ -3764,10 +3786,14 @@ document.querySelectorAll('.dm-q4[data-notes]').forEach(sl=>{const N=JSON.parse(
   // 载入时恢复上次的微调
   Object.entries(st.edits).forEach(([p, e]) => {
     const el = byPath(p); if (!el) return;
-    if (e.html != null) { el.innerHTML = e.html; refill(el); }
+    if (e.html != null) {
+      el.innerHTML = e.html;
+      if (el.closest('.slide.active')) refill(el);
+    }
     if (e.style) el.setAttribute('style', e.style);
   });
   applyFonts();
+  loadSlideImages(slides[cur]);
 })();
 
 </script>
@@ -3798,7 +3824,7 @@ document.querySelectorAll('[data-hl]').forEach(b=>b.addEventListener('click',e=>
     if(!q&&s){const p=s.querySelector('.w1-pr .t'),t=s.querySelector('.nl-hd .h2');q=p?p.textContent:(t?t.textContent:'')}
     zq.textContent=q;zi.src=im.currentSrc||im.src;z.classList.add('on');
     requestAnimationFrame(()=>{zi.style.maxHeight=Math.max(240,innerHeight-zq.offsetHeight-90)+'px'})},
-    close=()=>z.classList.remove('on');
+    close=()=>{z.classList.remove('on');zi.removeAttribute('src');};
   document.querySelectorAll('.w1-chart img').forEach(im=>im.addEventListener('click',e=>{
     if(document.body.classList.contains('anno-on'))return;   // 画笔打开时点图不放大
     e.stopPropagation();open(im)}));
